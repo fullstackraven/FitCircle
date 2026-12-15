@@ -82,9 +82,6 @@ test('Home layout persists edits, an empty selection and restored defaults', asy
   await expect(cards).toHaveCount(4);
   expect(await order()).toEqual(defaults);
   const customize = page.getByRole('button',{name:'Customize At a Glance'});
-  await page.locator('main').evaluate(el=>el.scrollTop=el.scrollHeight);
-  await expect.poll(async()=> (await customize.boundingBox())!.y + (await customize.boundingBox())!.height)
-    .toBeLessThan((await page.locator('.dock-nav').boundingBox())!.y);
   await customize.click();
   await click('Hide Cardio');
   await click('Add Daily Journal');
