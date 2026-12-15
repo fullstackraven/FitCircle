@@ -6,7 +6,7 @@ import { localDay } from './wellness-progress';
 import { loadStoredCardio } from './cardio-initialization';
 import { parseStoredWorkouts } from './workout-initialization';
 import { appPath, type FormDefinition } from './form-routes';
-import { getTodayString, getDateString, parseLocalDate } from './date-utils';
+import { getTodayString, getCurrentTime24, getDateString, parseLocalDate } from './date-utils';
 import { readWellnessGoals } from './wellness-storage';
 import { readFoodDay } from './food-diary';
 import { localFoodService } from './local-food-service';
@@ -42,6 +42,12 @@ export async function hydrateForm(def: FormDefinition, draft: Record<string, any
         state.goalMinutesInput ??= String(goals.meditationMinutes);
     if (def.id === 'hydration-goal')
         state.newGoal ??= String(goals.hydrationOz);
+    if (def.id === 'fasting-add') {
+        state.startDate ??= getTodayString();
+        state.endDate ??= state.startDate;
+        state.startTime ??= getCurrentTime24();
+        state.endTime ??= state.startTime;
+    }
     if (def.id === 'fasting-goal') {
         state.goalHoursInput ??= String(goals.fastingHours);
         state.maxHoursInput ??= String(read(localStorage.getItem('fitcircle_goals'), {}).maxFastingHours ?? 24);

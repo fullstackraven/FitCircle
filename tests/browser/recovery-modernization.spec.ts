@@ -1,5 +1,4 @@
 import {test,expect,type Page} from '@playwright/test';
-import fs from 'node:fs';
 import {textContrast} from '../fixtures/appearance-contrast';
 const localDate=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function dates(count:number){return Array.from({length:count},(_,i)=>{const date=new Date(2026,9,28);date.setDate(date.getDate()-i);return localDate(date);});}
@@ -31,13 +30,12 @@ test('empty periods and zero/over-target statistics stay truthful',async({page})
  await seed(page,'dark',['2026-10-28','2026-10-29','2026-10-30'],1);await expect(page.getByTestId('recovery-rate')).toHaveText('300.0%');await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuetext',/300.0%/);
 });
 for(const mode of ['dark','light','system'])test(`mobile ${mode} appearance, instructions, data and scrolling`,async({page})=>{
- await page.emulateMedia({colorScheme:'dark'});await seed(page,mode);const before=await bytes(page);fs.mkdirSync('docs/review/recovery-modernization',{recursive:true});
+ await page.emulateMedia({colorScheme:'dark'});await seed(page,mode);const before=await bytes(page);
  for(const width of [390,320]){
   await page.setViewportSize({width,height:844});await expect(page.getByRole('navigation',{name:'Bottom navigation'})).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(mode==='light')expect((await textContrast(page)).failures).toEqual([]);
-  await page.locator('.app-content').evaluate(el=>el.scrollTop=0);if(mode!=='system')await page.screenshot({path:`docs/review/recovery-modernization/after-${mode}-${width}.png`,animations:'disabled'});
+  await page.locator('.app-content').evaluate(el=>el.scrollTop=0);
   const summary=page.locator('summary');await summary.focus();await page.keyboard.press('Enter');await expect(page.locator('details')).toHaveAttribute('open','');await page.getByText('Recovery days count toward consistency without requiring a workout.',{exact:true}).scrollIntoViewIfNeeded();
-  if(mode!=='system'&&width===390){await summary.evaluate(el=>(el as HTMLElement).blur());}if(mode!=='system'&&width===390)await page.screenshot({path:`docs/review/recovery-modernization/instructions-${mode}-${width}.png`,animations:'disabled'});
   await summary.click();await expect(page.locator('details')).not.toHaveAttribute('open','');
  }
  expect(await bytes(page)).toEqual(before);if(mode==='system'){await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-appearance','light');}

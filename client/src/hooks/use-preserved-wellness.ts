@@ -84,6 +84,8 @@ export function useWellnessClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const refresh = () => setNow(new Date());
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
     const timer = setInterval(refresh, 60_000);
     let midnight: ReturnType<typeof setTimeout>;
     const scheduleMidnight = () => {
@@ -103,6 +105,8 @@ export function useWellnessClock() {
     window.addEventListener("storage", refresh);
     window.addEventListener(WELLNESS_CHANGED, refresh);
     return () => {
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", refresh);
       clearInterval(timer);
       clearTimeout(midnight);
       window.removeEventListener("focus", refresh);

@@ -17,6 +17,7 @@ import { useState, useEffect } from "react";
 import { Plus, X, Edit2, Trash2 } from "lucide-react";
 import {
   useHydration,
+  useHydrationPresets,
   HydrationLog,
   HydrationEntry,
 } from "@/hooks/use-hydration";
@@ -149,7 +150,7 @@ export default function HydrationPage() {
     }
   };
 
-  const [quickAddAmounts, setQuickAddAmounts] = useState([8, 16, 24]);
+  const { quickAddAmounts, setQuickAddAmounts, presetError } = useHydrationPresets();
   const recentLogs = getAllLogs();
   const todayEntries = getTodayEntries();
   const monthlyLogs = groupLogsByMonth(
@@ -501,6 +502,7 @@ export default function HydrationPage() {
                   </div>
                 ))}
               </div>
+              {presetError && <p role="alert">{presetError}</p>}
             </details>
             {/* Custom Amount */}
             <div className="form-field"><Label htmlFor="hydration-amount">Amount (oz)</Label><div className="min-w-0 flex-1">

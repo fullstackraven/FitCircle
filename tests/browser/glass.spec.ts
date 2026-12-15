@@ -86,6 +86,5 @@ test('slim reference dock keeps five reachable targets, safe-area clearance and 
     await page.locator('.app-content').evaluate(el => { el.scrollTop = el.scrollHeight; });
     const last = (await page.getByTestId('card-supplements').boundingBox())!;
     expect(last.y + last.height).toBeLessThanOrEqual(bounds.y);
-    await page.screenshot({path:`/tmp/refined-dock-${width}.png`});
   }
 });

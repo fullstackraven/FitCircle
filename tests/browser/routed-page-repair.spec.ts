@@ -1,5 +1,4 @@
 import { test,expect } from '@playwright/test';
-import fs from 'node:fs';
 import { seedWellnessAppearance } from '../fixtures/appearance-wellness';
 import { routedFormCases } from '../fixtures/routed-form-cases';
 test.use({viewport:{width:390,height:844},timezoneId:'America/New_York'});
@@ -21,7 +20,7 @@ for(const mode of ['light','dark','system'])test(`${mode}: every migrated editor
   await expect(page.getByRole('button',{name:'Back',exact:true})).toBeInViewport();
   if(mode==='system'){await page.emulateMedia({colorScheme:'dark'});await expect(page.locator('html')).toHaveAttribute('data-appearance','dark');await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-appearance','light');}
   if(mode!=='system'&&['/cardio/add','/food-tracker/custom/new','/hydration/add','/routines/edit?id=r'].includes(path)){
-   await page.locator('main').evaluate(el=>{el.scrollTop=0;});await page.evaluate(()=>document.fonts.ready);fs.mkdirSync('docs/review/routed-page-repair',{recursive:true});await page.screenshot({path:`docs/review/routed-page-repair/${path.split('/')[1]}-${mode}.png`,animations:'disabled'});
+   await page.locator('main').evaluate(el=>{el.scrollTop=0;});await page.evaluate(()=>document.fonts.ready);
   }
  }
 });

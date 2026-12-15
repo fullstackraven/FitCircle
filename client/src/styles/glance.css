@@ -1,0 +1,95 @@
+[data-widget] {
+  --tone: hsl(var(--accent-text));
+  overflow-wrap: anywhere;
+}
+[data-widget="fasting"],
+[data-widget="energy"] {
+  --tone: hsl(var(--feature-amber));
+}
+[data-widget="meditation"],
+[data-widget="supplements"] {
+  --tone: hsl(var(--feature-purple));
+}
+[data-widget="hydration"] {
+  --tone: hsl(var(--feature-blue));
+}
+[data-widget="recovery"] {
+  --tone: hsl(var(--feature-red));
+}
+[data-widget="journal"],
+[data-widget="measurements"] {
+  --tone: hsl(var(--muted-foreground));
+}
+.glance {
+  container-type: inline-size;
+  padding-bottom: 1rem;
+}
+.glance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@container (width < 19rem) {
+  .glance-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.glance-grid article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+  line-height: 1.35;
+  padding: 12px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.glance-grid article > button:first-child {
+  margin: -7px 0;
+  min-height: 36px;
+  gap: 2px;
+}
+.glance-grid strong {
+  color: hsl(var(--foreground));
+}
+.glance-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+.glance-ring svg {
+  position: absolute;
+  inset: 0;
+}
+.glance-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
+}
+.glance-grid .fc-pill:not(:first-child),
+.glance-buttons .fc-pill {
+  border: 1px solid hsl(var(--control-border));
+  font-weight: 600;
+  min-height: 36px;
+  padding: 4px;
+  font-size: 0.8125rem;
+  white-space: normal;
+  height: auto;
+}
+.glance-buttons .fc-pill {
+  flex: 1 0 auto;
+  min-width: 2.125rem;
+}
+.glance-grid progress {
+  display: block;
+  margin-top: 3px;
+  width: 100%;
+  height: 5px;
+  accent-color: var(--tone);
+}

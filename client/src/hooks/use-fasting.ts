@@ -57,6 +57,7 @@ export function useFasting() {
   return {
     logs,
     error,
+    goal,
     stats,
     now,
     hasUserGoal: Boolean(localStorage.getItem(STORAGE_KEYS.GOAL_FASTING)),

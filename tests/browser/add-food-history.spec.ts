@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import fs from 'node:fs';
 import { seedWellnessAppearance } from '../fixtures/appearance-wellness';
 
 test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
@@ -30,8 +29,7 @@ for (const mode of ['light', 'dark']) test(`${mode}: Your Foods tabs, compact ca
   expect(await cards.first().evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('main').evaluate(el => {el.scrollTop = 0;});
-  await page.evaluate(() => document.fonts.ready); fs.mkdirSync('docs/review/add-food-history', { recursive: true });
-  await page.screenshot({ path: `docs/review/add-food-history/${mode}.png`, animations: 'disabled' });
+  await page.evaluate(() => document.fonts.ready);
   await cards.first().getByTitle('Add to meal').click();
   await expect(page.getByRole('region', { name: 'Add Food Entry', exact: true })).toBeVisible();
   await page.getByRole('region', { name: 'Add Food Entry', exact: true }).getByRole('button', { name: 'Add', exact: true }).click();

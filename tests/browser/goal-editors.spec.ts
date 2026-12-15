@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import fs from 'node:fs';
 import { seedWellnessAppearance } from '../fixtures/appearance-wellness';
 
 test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
@@ -34,8 +33,7 @@ for (const mode of ['light', 'dark']) test(`${mode}: four goal editors open, sav
     await dialog.locator(editor.input).fill(editor.value);
     if (editor.route === 'cardio' || editor.route === 'hydration') {
       await page.evaluate(() => document.fonts.ready);
-      fs.mkdirSync('docs/review/goal-editors', { recursive: true });
-      await page.screenshot({ path: `docs/review/goal-editors/${editor.route}-${mode}.png`, animations: 'disabled' });
+
     }
     const save = dialog.getByRole('button', { name: editor.save, exact: true });
     await save.scrollIntoViewIfNeeded(); await expect(save).toBeInViewport(); await save.click(); await expect(dialog).toBeHidden();

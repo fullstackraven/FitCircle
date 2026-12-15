@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import fs from 'node:fs';
 import { seedWellnessAppearance } from '../fixtures/appearance-wellness';
 
 test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
@@ -27,8 +26,7 @@ for (const mode of ['light', 'dark']) test(`${mode}: fasting daily progress stay
   await expect(average()).toContainText('14.4 hours');
   await expect(dialog.locator('.goal-editor-summary-text')).toContainText('Completed today');
   await page.evaluate(() => document.fonts.ready);
-  fs.mkdirSync('docs/review/fasting-goal-summary', { recursive: true });
-  await page.screenshot({ path: `docs/review/fasting-goal-summary/${mode}.png`, animations: 'disabled' });
+
   expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   const save = dialog.getByRole('button', { name: 'Save Settings', exact: true });
   await save.scrollIntoViewIfNeeded(); await expect(save).toBeInViewport();

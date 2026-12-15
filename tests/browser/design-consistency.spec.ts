@@ -4,7 +4,6 @@ import { textContrast } from '../fixtures/appearance-contrast';
 import { visualRoutes } from '../fixtures/visual-routes';
 import { seedWellnessAppearance } from '../fixtures/appearance-wellness';
 
-const representative = new Set(['/', '/food-tracker', '/hydration', '/energy-level', '/recovery', '/display', '/measurements', '/about']);
 test.use({ timezoneId: 'America/New_York' });
 for (const mode of ['dark', 'light']) for (const width of [320, 390]) {
   test(`every route: ${mode} at ${width}px`, async ({ page }, info) => {
@@ -54,11 +53,6 @@ for (const mode of ['dark', 'light']) for (const width of [320, 390]) {
         expect.soft(layout.bounds.top, `${label}: safe top`).toBeGreaterThanOrEqual(0);
         expect.soft(layout.bounds.bottom, `${label}: bottom viewport`).toBeLessThanOrEqual(844);
       }
-      if (representative.has(route)) {
-        const dir = `docs/review/design-consistency/after/${mode}-${width}`;
-        fs.mkdirSync(dir, { recursive: true });
-        await page.screenshot({ path: `${dir}/${route === '/' ? 'home' : route.slice(1)}.png`, animations: 'disabled' });
-      }
     }
     fs.writeFileSync(info.outputPath('route-layout.json'), JSON.stringify(results, null, 2));
     await info.attach('route-layout', { path: info.outputPath('route-layout.json'), contentType: 'application/json' });
@@ -69,8 +63,7 @@ for (const mode of ['dark', 'light']) for (const width of [320, 390]) {
   test(`routed editor and retained overlay chrome: ${mode} at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await seedWellnessAppearance(page, mode);
-    const dir = `docs/review/design-consistency/after/overlays/${mode}-${width}`;
-    fs.mkdirSync(dir, { recursive: true });
+
     const inspect = async (name: string, role: 'dialog' | 'alertdialog' = 'dialog') => {
       const panel = page.getByRole(role).last();
       await expect(panel).toBeVisible();
@@ -82,7 +75,6 @@ for (const mode of ['dark', 'light']) for (const width of [320, 390]) {
       expect(box.y + box.height).toBeLessThanOrEqual(844);
       expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
       expect((await textContrast(page)).failures, `${name}: text contrast`).toEqual([]);
-      await page.screenshot({ path: `${dir}/${name}.png`, animations: 'disabled' });
     };
     await page.goto('./');
     await page.getByRole('button', { name: 'Edit Push-ups', exact: true }).click();
@@ -99,7 +91,6 @@ for (const mode of ['dark', 'light']) for (const width of [320, 390]) {
     const save = editor.getByRole('button', { name: 'Save Exercise', exact: true });
     await save.scrollIntoViewIfNeeded();
     await expect(save).toBeInViewport();
-    await page.screenshot({ path: `${dir}/workout-editor.png`, animations: 'disabled' });
     await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(page).toHaveURL(/\/FitCircle\/$/);
     await page.getByRole('button', { name: 'Open Timer', exact: true }).click();
@@ -126,7 +117,6 @@ for (const mode of ['dark', 'light']) for (const width of [320, 390]) {
     await page.getByRole('combobox').click();
     const option = page.getByRole('option', { name: 'Pills/Capsules', exact: true });
     await expect(option).toBeVisible();
-    await page.screenshot({ path: `${dir}/nested-select.png`, animations: 'disabled' });
     await option.click();
     await expect(page.getByRole('combobox')).toContainText('Pills/Capsules');
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();

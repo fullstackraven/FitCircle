@@ -26,7 +26,7 @@ for(const theme of ['light','dark','system'])test(`${theme}: one routine opens i
 });
 test('multiple routines offer a cancelable chooser, then open the selected routine only',async({page})=>{
  await seed(page,2);const before=await read(page);await manage(page).click();const dialog=page.getByRole('dialog',{name:'Manage Today’s Session',exact:true});
- await expect(dialog.getByRole('button',{name:'Routine 0',exact:true})).toBeVisible();await expect(dialog).toHaveCSS('opacity','1');await page.screenshot({path:'/tmp/home-session-choice.png'});await expect(dialog.getByRole('button',{name:'Routine 1',exact:true})).toBeVisible();
+ await expect(dialog.getByRole('button',{name:'Routine 0',exact:true})).toBeVisible();await expect(dialog).toHaveCSS('opacity','1');await expect(dialog.getByRole('button',{name:'Routine 1',exact:true})).toBeVisible();
  await dialog.getByRole('button',{name:'Cancel',exact:true}).click();await expect(dialog).toBeHidden();await expect(manage(page)).toBeFocused();expect(await read(page)).toBe(before);
  await manage(page).click();await dialog.getByRole('button',{name:'Routine 1',exact:true}).click();await expect(page.getByLabel('Routine Name')).toHaveValue('Routine 1');await expect(page).toHaveURL(/routines\/edit\?id=r1/);
  await page.getByRole('button',{name:'Cancel',exact:true}).click();await expect(page).toHaveURL(/\/FitCircle\/$/);expect(await read(page)).toBe(before);

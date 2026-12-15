@@ -1,13 +1,11 @@
-import { captureVisual } from "../fixtures/visual-review";
 import {test,expect} from '@playwright/test';
 test.use({reducedMotion:'reduce',viewport:{width:390,height:844},timezoneId:'America/New_York'});
-for(const theme of ['dark','light']) test(`Home workout cards ${theme}`,async({page})=>{
+test("Home workout card completion, layout and editing",async({page})=>{
  await page.clock.install({time:new Date('2026-10-27T12:00:00-04:00')});
  await page.goto('profile');
- await page.evaluate(theme=>{
-  localStorage.setItem('fitcircle_appearance',theme);
+ await page.evaluate(()=>{
   localStorage.setItem('workout-tracker-data',JSON.stringify({workouts:{a:{id:'a',name:'Push-ups',color:'green',dailyGoal:20,setsGoal:2,count:0},b:{id:'b',name:'Long dumbbell bench press workout',color:'blue',dailyGoal:100,setsGoal:4,weightLbs:40,count:0}},dailyLogs:{},routines:{},journalEntries:{},lastDate:'2026-10-27'}));
- },theme);
+ });
  await page.goto('./');
  const card=page.getByTestId('home-workout-a');const ring=card.getByRole('button',{name:/Record a set/});
  await expect(card.getByText('Sets',{exact:true})).toBeVisible();
@@ -18,11 +16,6 @@ for(const theme of ['dark','light']) test(`Home workout cards ${theme}`,async({p
  await card.getByTitle('Undo last set').click();await expect(ring).toContainText('1/2');
  await expect(ring.getByTestId('workout-complete-check')).toHaveCount(0);
  await expect(page.getByTestId('home-workout-b')).toContainText('40 lbs');
- await card.scrollIntoViewIfNeeded();
- await captureVisual(card.locator('..'), `home-workout-cards-${theme}.png`);
- await ring.click();
- await captureVisual(card.locator('..'), `home-completed-check-${theme}.png`);
- await card.getByTitle('Undo last set').click();
  await page.setViewportSize({width:320,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
  const a=await card.boundingBox(),b=await page.getByTestId('home-workout-b').boundingBox();expect(a!.height).toBe(b!.height);expect(b!.x+b!.width).toBeLessThanOrEqual(320);

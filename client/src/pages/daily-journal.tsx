@@ -28,7 +28,8 @@ export function DailyJournal() {
       !confirm("Discard unsaved journal changes?")
     )
       return false;
-    if (fromWellness) {
+    if (urlParams.get("from") === "home") navigate("/");
+    else if (fromWellness) {
       navigate("/wellness");
     } else {
       navigate("/calendar");

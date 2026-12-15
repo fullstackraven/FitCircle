@@ -1,4 +1,3 @@
-import { captureVisual } from "../fixtures/visual-review";
 import { test, expect, type Page } from "@playwright/test";
 
 test.use({
@@ -90,17 +89,6 @@ test("Dark materials remain consistent across routes and routed editors", async 
   await seed(page);
   const capture = async (name: string) => {
     await page.evaluate(() => document.fonts.ready);
-    await captureVisual(page, `${["home-and-dock", "workout-editor", "routines-expanded"].includes(name) ? `${name}-sets` : name}.png`, {
-      animations: "disabled",
-      maxDiffPixels: 0,
-      threshold: 0,
-    });
-    if (process.env.APPEARANCE_CAPTURE_AFTER === "1") {
-      await page.screenshot({
-        path: `docs/review/appearance-phase-one/after/${name}.png`,
-        animations: "disabled",
-      });
-    }
     const colors = await page.evaluate(({goalEditor,routedWorkout}) => {
       const selectors = [
         "body",

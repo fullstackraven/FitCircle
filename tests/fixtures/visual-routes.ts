@@ -1,6 +1,6 @@
 /** Keep this inventory aligned with App.tsx; the consistency test checks it. */
 export const visualRoutes = [
-  ['/', 'Home'], ['/calendar', 'Calendar'], ['/profile', 'Fitness profile'],
+  ['/', 'Home'], ['/home/widgets', 'Customize At a Glance'], ['/calendar', 'Calendar'], ['/profile', 'Fitness profile'],
   ['/measurements', 'Measurements'], ['/fitness-calculator', 'Calculator'],
   ['/fasting', 'Fasting'], ['/meditation', 'Meditation'], ['/hydration', 'Hydration'],
   ['/food-tracker', 'Food tracker'], ['/food-database', 'Food database'],

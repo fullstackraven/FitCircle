@@ -48,7 +48,6 @@ test('mobile Home prioritizes routine/session and preserves colored circular set
   await expect(quote).not.toContainText('Synthetic quiet quote');
   await page.locator('.app-content').evaluate(el=>{el.scrollTop=0;});
   await page.evaluate(()=>document.fonts.ready);
-  await page.screenshot({path:'/tmp/home-workout-focused-mobile.png'});
 });
 test('multiple exercises and long names remain reachable on narrow and desktop Home', async ({page})=>{
   for (const width of [320,390,1440]) {
@@ -69,6 +68,66 @@ test('multiple exercises and long names remain reachable on narrow and desktop H
     await page.locator('[data-form-page], [role="dialog"]').getByRole('button',{name:'Close',exact:true}).click();
     await page.locator('.app-content').evaluate(el=>{el.scrollTop=el.scrollHeight;});
     const add = (await page.getByRole('button',{name:'Manage Today’s Session',exact:true}).boundingBox())!;
-    expect(add.y+add.height).toBeLessThanOrEqual((await page.locator('.app-dock').boundingBox())!.y);
+    expect(add.y+add.height).toBeLessThanOrEqual((await page.locator('.dock-nav').boundingBox())!.y);
   }
+});
+
+test('Home layout persists edits, an empty selection and restored defaults', async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await seed(page);
+  const cards = page.locator('.glance-grid article');
+  const order = () => cards.evaluateAll(nodes => nodes.map(n => n.getAttribute('data-widget')));
+  const click = (name:string) => page.getByRole('button',{name,exact:true}).click();
+  const defaults = ['cardio','fasting','meditation','hydration'];
+  await expect(cards).toHaveCount(4);
+  expect(await order()).toEqual(defaults);
+  const customize = page.getByRole('button',{name:'Customize At a Glance'});
+  await page.locator('main').evaluate(el=>el.scrollTop=el.scrollHeight);
+  await expect.poll(async()=> (await customize.boundingBox())!.y + (await customize.boundingBox())!.height)
+    .toBeLessThan((await page.locator('.dock-nav').boundingBox())!.y);
+  await customize.click();
+  await click('Hide Cardio');
+  await click('Add Daily Journal');
+  await click('Move Daily Journal up');
+  await click('Done');
+  await page.reload();
+  await expect(cards).toHaveCount(4);
+  expect(await order()).toEqual(['fasting','meditation','journal','hydration']);
+  await customize.click();
+  for(const name of ['Fasting','Meditation','Daily Journal','Hydration']) await click('Hide '+name);
+  await click('Done');
+  await page.reload();
+  await page.locator('.glance').getByRole('button',{name:'Edit'}).click();
+  await expect(page.getByText('On Home · 0')).toBeVisible();
+  await click('Restore Default Layout');
+  await click('Done');
+  await expect(cards).toHaveCount(4);
+  expect(await order()).toEqual(defaults);
+});
+
+test('Home quick adds use the Logs records, saved targets, presets and form return',async({page})=>{
+  await page.setViewportSize({width:375,height:812});
+  await page.goto('profile');
+  await page.evaluate(()=>{
+    localStorage.setItem('fitcircle_goal_hydration','80');
+    localStorage.setItem('fitcircle_hydration_presets','[6,12,18]');
+    localStorage.setItem('fitcircle_appearance','light');
+  });
+  await page.goto('./');
+  const click = (name:string) => page.getByRole('button',{name,exact:true}).click();
+  await click('Add 12 oz water');
+  await click('Add 10 min walking');
+  await click('Add 5 min meditation');
+  await expect(page.locator('[data-widget=hydration]')).toContainText('15%');
+  expect(await page.evaluate(()=>{
+    const read=(key:string)=>JSON.parse(localStorage.getItem('fitcircle_'+key)!);
+    const first=(data:any):any=>Object.values(data)[0];
+    return [first(read('hydration_data').logs).entries,first(read('cardio_data').dailyLogs).sessions,first(read('meditation_logs').dailyLogs).sessions];
+  })).toMatchObject([[{amount:12,liquidType:'Water'}],[{type:'Walking',duration:10}],[{duration:5}]]);
+  await click('Log Fast');
+  await expect(page).toHaveURL(/fasting\/add/);
+  await click('Cancel');
+  await click('Hydration');
+  await expect(page).toHaveURL(/hydration\?/);
+  await expect(page.locator('main')).toContainText('12 oz');
 });
