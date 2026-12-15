@@ -437,10 +437,6 @@ test("expanded details follow the selected historical date without modifying rec
   await page.reload();
   const before = await originals(page);
   const region = await open(page);
-  await page.screenshot({
-    path: "docs/review/inline-nutrition/empty-day.png",
-    fullPage: true,
-  });
   await page.getByTestId("button-previous-day").click();
   await expect(region.getByTestId("nutrient-calories")).toContainText(
     "1,000 / 2,000 kcal",
@@ -448,10 +444,6 @@ test("expanded details follow the selected historical date without modifying rec
   await expect(
     region.getByRole("progressbar", { name: "Calories", exact: true }),
   ).toHaveAttribute("aria-valuenow", "50");
-  await page.screenshot({
-    path: "docs/review/inline-nutrition/logged-day.png",
-    fullPage: true,
-  });
   await page.getByTestId("button-next-day").click();
   await expect(
     region.getByRole("img", { name: /no foods logged/ }),

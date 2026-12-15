@@ -34,6 +34,9 @@ async function assertSafeClose(dialog: Locator, top = 59, bottom = 810) {
 }
 async function bottomAboveDock(page: Page, target: Locator) {
   await page.locator('main').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await assertAboveDock(page, target);
+}
+async function assertAboveDock(page: Page, target: Locator) {
   const item = await target.boundingBox();
   const dock = await page.locator('.app-dock').boundingBox();
   expect(item).not.toBeNull(); expect(dock).not.toBeNull();
@@ -47,8 +50,13 @@ test('home and routines reach their last items above the measured dock', async (
   await expect(page.locator('[data-testid^="home-workout-"]')).toHaveCount(80);
   const lastExercise = page.getByTestId('home-workout-' + placementLogId('r7', 'legacy:r7:w9')).getByText('Exercise 9', { exact: true });
   await expect(lastExercise).toBeAttached();
-  await bottomAboveDock(page, lastExercise);
-  await bottomAboveDock(page, page.getByRole('button', { name: 'Open Timer', exact: true }));
+  // Workouts and Timer now precede At a Glance. Check each at its own scroll position.
+  for (const target of [lastExercise, page.getByRole('button', { name: 'Open Timer', exact: true })]) {
+    await target.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await assertAboveDock(page, target);
+  }
+  await bottomAboveDock(page, page.getByRole('button', { name: 'Customize At a Glance', exact: true }));
+  await assertAboveDock(page, page.locator('.glance-grid article').last());
   const dock = await page.locator('.app-dock').boundingBox();
   const measured = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-height')));
   expect(measured).toBeCloseTo(dock!.height, 0);

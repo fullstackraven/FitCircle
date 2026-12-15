@@ -85,10 +85,6 @@ for (const width of [390, 320]) {
         .getByRole("region", { name: "Appearance", exact: true })
         .scrollIntoViewIfNeeded();
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({
-        path: `docs/review/appearance-phase-five/settings-${preference}-${width}.png`,
-        animations: "disabled",
-      });
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -449,9 +445,6 @@ test.describe("cold bootstrap and recovery guards", () => {
         await effective(page, "light");
         await expect(page.locator("#fitcircle-startup")).toBeVisible();
         await expect(page.locator(".app-shell")).toHaveCount(0);
-        await page.screenshot({
-          path: `docs/review/appearance-phase-five/startup-${preference}.png`,
-        });
       } finally {
         release();
       }

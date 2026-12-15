@@ -4,10 +4,9 @@ import React, {useEffect,useState} from 'react';
 import {ArrowLeft,Zap,Undo2,Calendar,ChartNoAxesColumnIncreasing,Check} from 'lucide-react';
 import {useLocation} from 'wouter';
 import {useEnergyLevel} from '../hooks/use-energy-level';
-import {energyTrend,type EnergyRange} from '@/lib/energy-trends';
+import {energyDescription,energyTrend,type EnergyRange} from '@/lib/energy-trends';
 import {format} from 'date-fns';
 
-const energyDescription=(level:number)=>level===0?'Not set':level<=2?'Very Low':level<=4?'Low':level<=6?'Moderate':level<=8?'High':'Very High';
 const energyColor=(level:number)=>level===0?'text-muted-foreground':level<=3?'text-feature-red':level<=6?'text-feature-yellow':'text-accent-text';
 
 export function EnergyLevelPage(){

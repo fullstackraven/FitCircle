@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { createStorageHook } from "@/lib/storage-utils";
 import {
   getTodayString,
   getCurrentTime,
@@ -137,4 +139,28 @@ export function useHydration() {
     getAllTimeGoalPercentage: () =>
       percentage(getAllTimeHydrationAverage(data.logs).averageOz, dailyGoalOz),
   };
+}
+
+const defaults = [8, 16, 24];
+const presets = createStorageHook(STORAGE_KEYS.HYDRATION_PRESETS, defaults);
+
+export function useHydrationPresets() {
+  const [quickAddAmounts, setAmounts] = useState(() => {
+    const values = presets.get();
+    return Array.isArray(values) && values.length === 3 && values.every(v => amount(v) === v && v > 0)
+      ? values : defaults;
+  });
+  const [presetError, setError] = useState("");
+  function setQuickAddAmounts(update: (values: number[]) => number[]) {
+    const next = update(quickAddAmounts);
+    setAmounts(next);
+    try {
+      if (!next.every(amount)) throw Error();
+      presets.set(next);
+      setError("");
+    } catch {
+      setError("Shortcuts not saved. Enter three positive amounts and try again.");
+    }
+  }
+  return { quickAddAmounts, setQuickAddAmounts, presetError };
 }

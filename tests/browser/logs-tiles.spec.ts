@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import fs from 'node:fs';
 import { seedWellnessAppearance } from '../fixtures/appearance-wellness';
 
 test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
@@ -25,8 +24,7 @@ for (const mode of ['light', 'dark']) test(`${mode}: Logs tiles, navigation and 
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.evaluate(() => document.fonts.ready);
-  fs.mkdirSync('docs/review/logs-tiles', { recursive: true });
-  await page.screenshot({ path: `docs/review/logs-tiles/${mode}.png`, animations: 'disabled' });
+
   const first = page.getByTestId('card-cardio'); await first.focus();
   await expect(first).toHaveCSS('outline-style', 'solid'); await expect(first).toHaveCSS('outline-width', '2px');
   for (const [id, path] of features) {

@@ -1,6 +1,5 @@
 import {placementLogId} from '../../client/src/lib/routine-planning';
 import {pillGeometry} from '../fixtures/pill-geometry';
-import fs from 'node:fs';
 import {test,expect} from '@playwright/test';
 import {seedWellnessAppearance} from '../fixtures/appearance-wellness';
 test.use({viewport:{width:390,height:844},timezoneId:'America/New_York'});
@@ -15,12 +14,10 @@ for(const mode of ['light','dark','system'])test(`${mode}: routed planning, reus
  await page.getByRole('button',{name:'Custom Exercise',exact:true}).click();await expect(page).toHaveURL(/routines\/exercises\/custom\/new/);
  await page.getByLabel('Workout Name',{exact:true}).fill('Timed Hold');await page.getByRole('button',{name:'Duration',exact:true}).click();
  await page.getByLabel('Number of Sets').fill('3');await page.getByLabel('Seconds per Set').fill('30');await page.getByLabel('Weight (lbs) - Optional').fill('0');
- if(process.env.ROUTINES_REVIEW==='1'&&mode==='dark'){fs.mkdirSync('docs/review/routines-v2',{recursive:true});await page.screenshot({path:'docs/review/routines-v2/exercise-dark.png'});}
  await page.getByLabel('Equipment',{exact:true}).fill('Resistance bands');await page.getByLabel('Rest between sets (seconds)').fill('30');expect(await pillGeometry(page)).toEqual([]);await page.getByLabel('Instructions / notes').fill('Maintain a comfortable posture.');
  await page.getByRole('button',{name:'Save Exercise',exact:true}).click();await expect(page).toHaveURL(/routines\/new/);
  await expect(page.getByLabel('Routine Name')).toHaveValue('Upper Body');await expect(page.getByRole('button',{name:'Configure Timed Hold',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Reorder Timed Hold',exact:true}).focus();await page.keyboard.press('ArrowUp');
- if(process.env.ROUTINES_REVIEW==='1'&&mode==='light'){fs.mkdirSync('docs/review/routines-v2',{recursive:true});await page.screenshot({path:'docs/review/routines-v2/routine-light.png'});}
  await page.getByLabel('Description / notes').fill('General training');
  await page.getByRole('button',{name:'Configure Timed Hold',exact:true}).click();await page.getByLabel('Seconds per Set').fill('45');await page.getByLabel('Weight (lbs) - Optional').fill('15');await page.getByLabel('Rest between sets (seconds)').fill('90');
  await page.getByRole('button',{name:'Save Exercise',exact:true}).click();
@@ -29,7 +26,6 @@ for(const mode of ['light','dark','system'])test(`${mode}: routed planning, reus
  const logId=placementLogId(r.id,r.placements[0].id);
  expect(r.placements.map((p:any)=>p.exerciseId)).toEqual([hold.id,'w']);expect(hold).toMatchObject({equipment:'Resistance bands',restSeconds:30,notes:'Maintain a comfortable posture.',weightLbs:0});expect(r.placements[0].restSeconds).toBe(90);expect(r.placements[0].weightLbs).toBe(15);expect(data.dailyLogs).toEqual(initial);
  await page.getByTestId('routine-header-'+r.id).click();await expect(page.getByTestId(`routine-exercise-${r.id}-${hold.id}`)).toContainText('3 × 45 sec');
- if(process.env.ROUTINES_REVIEW==='1'&&mode==='light')await page.screenshot({path:'docs/review/routines-v2/routines-light.png'});
  await page.goto('./');await expect(page.getByTestId('home-workout-'+logId)).toHaveCount(1);
  const circle=page.getByTestId('home-workout-'+logId).getByRole('button',{name:/Record a set/});await circle.click();
  data=await stored(page);const day='2026-10-19';expect(data.dailyLogs[day][logId]).toMatchObject({count:45,goalAtTime:135,targetTypeAtTime:'duration',completedSets:1});

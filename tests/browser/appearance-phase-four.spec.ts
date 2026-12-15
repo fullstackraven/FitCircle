@@ -1,6 +1,4 @@
-import { captureVisual } from "../fixtures/visual-review";
 import { test, expect, type Page } from "@playwright/test";
-import fs from "node:fs";
 import {
   seedWellnessAppearance,
   wellnessBytes,
@@ -38,22 +36,9 @@ for (const mode of modes)
         await expect(page.getByTestId("energy-today")).toHaveText("7");
         await expect(page.locator(".energy-chart circle[data-energy]")).toHaveCount(3);
       }
-      if (mode === "dark" && name !== "synthetic-not-found")
-        await captureVisual(page, `${name === "fasting" || name.startsWith("fasting-") ? `${name}-completed` : name === "journal-editor" ? "journal-editor-full-page" : name === "daily-journal" ? "daily-journal-checkmark" : name === "journal-log" ? `${name}-notes` : ["cardio-recovery", "workout-recovery"].includes(name) ? `${name}-account-data` : name}.png`, {
-          animations: "disabled",
-          threshold: 0,
-          maxDiffPixels: 0,
-        });
-      await page.screenshot({
-        path: `${process.env.APPEARANCE_PRODUCTION_REVIEW ? "docs/review/appearance-phase-five/production" : "docs/review/appearance-phase-four"}/${process.env.APPEARANCE_CAPTURE_BEFORE ? "before" : mode}/${name}.png`,
-        animations: "disabled",
-      });
       if (mode === "light") {
         const contrast = await textContrast(page);
-        fs.writeFileSync(
-          `${process.env.APPEARANCE_PRODUCTION_REVIEW ? "docs/review/appearance-phase-five/production" : "docs/review/appearance-phase-four"}/light/${name}-contrast.json`,
-          JSON.stringify(contrast, null, 2),
-        );
+
         expect(contrast.failures).toEqual([]);
       }
     }

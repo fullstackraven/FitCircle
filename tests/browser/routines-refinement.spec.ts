@@ -34,7 +34,6 @@ for (const mode of ['light', 'dark']) test(`${mode}: pointer ordering persists, 
   await expect(page.getByText('Exercise Library', { exact: true })).toHaveCount(0);
   await expect(page.locator('summary')).toHaveCount(0);
   await page.getByTestId('routine-header-r').click();
-  await page.screenshot({ path: `/tmp/routines-refinement-${mode}.png` });
   await dragMouse(page);
   await expect(page).toHaveURL(/routines$/);
   let d = await read(page); expect(d.routines.r.placements.map((p: any) => p.exerciseId)).toEqual(['b', 'w', 'c']);

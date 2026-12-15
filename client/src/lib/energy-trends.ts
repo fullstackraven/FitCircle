@@ -1,4 +1,5 @@
 import {getDateString} from './date-utils';
+export const energyDescription=(level:number)=>level===0?'Not set':level<=2?'Very Low':level<=4?'Low':level<=6?'Moderate':level<=8?'High':'Very High';
 export type EnergyRange = 7 | 30 | 'all';
 /** Presentation only: calendar slots preserve gaps; only saved scores enter statistics. */
 export function energyTrend(data:Record<string,number>,range:EnergyRange,today=new Date()){

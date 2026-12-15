@@ -19,6 +19,8 @@ export function createStorageHook<T>(key: string, defaultValue: T) {
 
 // Standardized storage keys
 export const STORAGE_KEYS = {
+  HOME_WIDGETS: 'fitcircle_home_widgets',
+  HYDRATION_PRESETS: 'fitcircle_hydration_presets',
   WORKOUTS: 'workout-tracker-data', // Keep existing key for compatibility
   HYDRATION: 'fitcircle_hydration_data',
   GOALS: 'fitcircle_goals',

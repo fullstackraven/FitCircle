@@ -10,7 +10,7 @@ async function catalog(page:Page,routine='r') {
 }
 for(const mode of ['light','dark'])test(`${mode}: routed catalog searches aliases, muscle groups and equipment without populating storage`,async({page})=>{
  await seedWellnessAppearance(page,mode);const before=await read(page);await catalog(page);
- await expect(page.getByRole('heading',{name:'Add Exercise',exact:true})).toBeVisible();await page.screenshot({path:`/tmp/exercise-catalog-${mode}.png`});await expect(page.getByRole('dialog')).toHaveCount(0);
+ await expect(page.getByRole('heading',{name:'Add Exercise',exact:true})).toBeVisible();await expect(page.getByRole('dialog')).toHaveCount(0);
  await expect(page.getByRole('region',{name:'My Custom Exercises',exact:true})).toBeVisible();
  await page.getByLabel('Search exercises').fill('rdl');await expect(page.getByRole('button',{name:'Configure Romanian Deadlift',exact:true})).toBeVisible();
  await page.getByLabel('Search exercises').fill('db bench');await expect(page.getByRole('button',{name:'Configure Dumbbell Bench Press',exact:true})).toBeVisible();

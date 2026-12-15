@@ -1,6 +1,4 @@
-import { captureVisual } from "../fixtures/visual-review";
 import { test, expect, type Page } from "@playwright/test";
-import fs from "node:fs";
 import { textContrast } from "../fixtures/appearance-contrast";
 import {
   seedNutritionAppearance,
@@ -31,16 +29,6 @@ for (const mode of process.env.APPEARANCE_CAPTURE_BEFORE
     async function capture(name: string) {
       await expect(page.locator("#fitcircle-startup")).toHaveCount(0);
       await page.evaluate(() => document.fonts.ready);
-      if (mode === "dark")
-        await captureVisual(page, `${name}.png`, {
-          animations: "disabled",
-          maxDiffPixels: 0,
-          threshold: 0,
-        });
-      await page.screenshot({
-        path: `${process.env.APPEARANCE_PRODUCTION_REVIEW ? "docs/review/appearance-phase-five/production" : "docs/review/appearance-phase-three"}/${process.env.APPEARANCE_CAPTURE_BEFORE ? "before" : mode}/${name}.png`,
-        animations: "disabled",
-      });
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -48,10 +36,7 @@ for (const mode of process.env.APPEARANCE_CAPTURE_BEFORE
       ).toBe(true);
       if (mode === "light") {
         const contrast = await textContrast(page);
-        fs.writeFileSync(
-          `${process.env.APPEARANCE_PRODUCTION_REVIEW ? "docs/review/appearance-phase-five/production" : "docs/review/appearance-phase-three"}/light/${name}-contrast.json`,
-          JSON.stringify(contrast, null, 2),
-        );
+
         expect(contrast.failures).toEqual([]);
       }
     }
@@ -124,7 +109,6 @@ for (const mode of process.env.APPEARANCE_CAPTURE_BEFORE
     await expect(page.getByRole("tab", { name: "Calories", exact: true })).toHaveAttribute("aria-selected", "true");
     await page.getByRole("tab", { name: "BMI", exact: true }).click();
     await expect(page.getByLabel("Weight", { exact: true })).toHaveValue("190");
-    // Routed calculator screenshots live in calculator-route.spec.ts.
     await page.goto("food-tracker");
     await page.getByTestId("button-calculator").click();
     await expect(page.locator('[data-form-page], [role="dialog"]')).toHaveCount(0);

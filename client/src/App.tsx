@@ -5,6 +5,7 @@ import { HeaderHostContext } from "@/components/AppHeader";
 import { Switch, Route, useLocation } from "wouter";
 import { useRef, useState, useEffect, useLayoutEffect } from "react";
 
+import { CustomizeGlance } from "@/components/AtAGlance";
 import Home from "@/pages/home";
 import CalendarPage from "@/pages/calendar-new";
 import FoodTrackerPage from "@/pages/food-tracker";
@@ -64,6 +65,7 @@ function Router() {
       <Route path="/recovery" component={RecoveryPage} />
       <Route path={/^\/dynamic-overview\/([^/]+)(?:\/.*)?$/}>{params => <FormOwner owner="overview"><DynamicOverview selectedDate={params[0] ?? ""}/></FormOwner>}</Route>
       <Route path={/^\/routines(?:\/.*)?$/}><FormOwner owner="routines"><RoutinesPage/></FormOwner></Route>
+      <Route path="/home/widgets" component={CustomizeGlance} />
       <Route path="/wellness" component={WellnessPage} />
       {/* REMOVED: Bug reporting route removed per user request */}
 

@@ -1,5 +1,4 @@
 import { test, expect, type Page } from "@playwright/test";
-import fs from "node:fs";
 import { textContrast } from "../fixtures/appearance-contrast";
 test.use({
   viewport: { width: 390, height: 844 },
@@ -47,21 +46,12 @@ async function seed(
   );
   await page.goto("journal-log");
 }
-async function shot(page: Page, name: string) {
+async function checkContrast(page: Page, name: string) {
   await page.evaluate(() => document.fonts.ready);
-  fs.mkdirSync("docs/review/journal-notes-revamp/screenshots", {
-    recursive: true,
-  });
+
   const contrast = await textContrast(page);
-  fs.writeFileSync(
-    `docs/review/journal-notes-revamp/screenshots/${name}-contrast.json`,
-    JSON.stringify(contrast, null, 2),
-  );
-  expect(contrast.failures).toEqual([]);
-  await page.screenshot({
-    path: `docs/review/journal-notes-revamp/screenshots/${name}.png`,
-    animations: "disabled",
-  });
+
+  expect(contrast.failures,name).toEqual([]);
 }
 for (const mode of ["light", "dark"])
   test(`${mode}: grouped library, reader, search and editor preserve source records`, async ({
@@ -80,12 +70,12 @@ for (const mode of ["light", "dark"])
     await expect(
       page.getByRole("heading", { name: "2025", exact: true }),
     ).toHaveCount(1);
-    await shot(page, `${mode}-library`);
+    await checkContrast(page, `${mode}-library`);
     const search = page.getByRole("searchbox", { name: "Search journal" });
     await page.context().setOffline(true);
     await search.fill("protein");
     await expect(page.getByText("3 results", { exact: true })).toBeVisible();
-    await shot(page, `${mode}-search`);
+    await checkContrast(page, `${mode}-search`);
     await search.focus();
     await page.evaluate(() => {
       Object.defineProperties(window.visualViewport!, {
@@ -100,7 +90,7 @@ for (const mode of ["light", "dark"])
         return b!.y + b!.height;
       })
       .toBeLessThanOrEqual(430);
-    await shot(page, `${mode}-search-keyboard-simulated`);
+    await checkContrast(page, `${mode}-search-keyboard-simulated`);
     await page.evaluate(() => {
       Object.defineProperties(window.visualViewport!, {
         height: { configurable: true, value: 844 },
@@ -120,12 +110,12 @@ for (const mode of ["light", "dark"])
     await expect(search).toHaveValue("10/11/26");
     await search.fill("no such phrase");
     await expect(page.getByText("No matching entries")).toBeVisible();
-    await shot(page, `${mode}-no-results`);
+    await checkContrast(page, `${mode}-no-results`);
     await page.getByRole("button", { name: "Clear search" }).click();
     await page.getByText("Leg Day Workout", { exact: true }).click();
     await expect(page).toHaveURL(/journal-entry/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await shot(page, `${mode}-reader`);
+    await checkContrast(page, `${mode}-reader`);
     await page.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(page.getByTestId("textarea-journal-entry")).toHaveValue(
       entries["2026-10-24"].text,
@@ -136,7 +126,7 @@ for (const mode of ["light", "dark"])
     await expect(
       page.getByTestId("button-save-journal").locator("svg.lucide-check"),
     ).toBeVisible();
-    await shot(page, `${mode}-editor`);
+    await checkContrast(page, `${mode}-editor`);
     await page.evaluate(() => {
       Object.defineProperties(window.visualViewport!, {
         height: { configurable: true, value: 430 },
@@ -145,7 +135,7 @@ for (const mode of ["light", "dark"])
       window.visualViewport!.dispatchEvent(new Event("resize"));
     });
     await expect(page.locator("html")).toHaveClass(/keyboard-open/);
-    await shot(page, `${mode}-editor-keyboard-simulated`);
+    await checkContrast(page, `${mode}-editor-keyboard-simulated`);
     await expect(page.getByTestId("button-save-journal")).toBeInViewport();
     await page.evaluate(() => {
       Object.defineProperties(window.visualViewport!, {
@@ -168,7 +158,7 @@ for (const mode of ["light", "dark"])
       page.getByText("Undated reflection", { exact: true }),
     ).toBeInViewport();
     await page.setViewportSize({ width: 320, height: 700 });
-    await shot(page, `${mode}-narrow`);
+    await checkContrast(page, `${mode}-narrow`);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -203,11 +193,11 @@ test("empty compose, unsaved dismissal, save, delete and System updates", async 
     "data-appearance",
     "light",
   );
-  await shot(page, "empty-light");
+  await checkContrast(page, "empty-light");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("html")).toHaveAttribute("data-appearance", "dark");
   await page.getByRole("button", { name: "Write new journal entry" }).click();
-  await shot(page, "new-editor-dark");
+  await checkContrast(page, "new-editor-dark");
   await expect(page.getByTestId("button-save-journal")).toBeDisabled();
   await page
     .getByTestId("textarea-journal-entry")
@@ -318,7 +308,7 @@ test("a small library keeps compose reachable without placeholder saved entries"
 }) => {
   await seed(page, "light", { "2026-10-23": "Short reflection\nA quiet day." });
   await expect(page.getByText("1 entry", { exact: true })).toBeVisible();
-  await shot(page, "few-entries-light");
+  await checkContrast(page, "few-entries-light");
   await page.getByRole("button", { name: "Write new journal entry" }).click();
   await expect(page.getByTestId("textarea-journal-entry")).toHaveValue("");
   await expect(page.getByTestId("button-save-journal")).toBeDisabled();

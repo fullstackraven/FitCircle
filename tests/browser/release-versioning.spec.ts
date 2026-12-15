@@ -11,9 +11,7 @@ for(const mode of ['dark','light'])test(`About and release history ${mode}`,asyn
  await page.goto('about');const before=await page.evaluate(()=>localStorage.getItem('workout-tracker-data'));
  await expect(page.getByTestId('about-version')).toHaveText(appVersionLabel(metadata()));await expect(page.getByTestId('about-build')).toHaveText(metadata().commit.slice(0,8));
  await expect(page.getByRole('button',{name:'Privacy Policy'})).toBeVisible();
- await page.screenshot({path:`docs/review/automatic-versioning/${mode}-about.png`,animations:'disabled'});
  await page.getByRole('button',{name:'View Release History'}).click();await expect(page.getByRole('heading',{name:'Release History',exact:true})).toBeVisible();
- await page.screenshot({path:`docs/review/automatic-versioning/${mode}-history.png`,animations:'disabled'});
  await page.getByRole('heading',{name:'FitCircle 2.0.0',exact:true}).scrollIntoViewIfNeeded();await expect(page.getByRole('heading',{name:'FitCircle 2.0.0',exact:true})).toBeInViewport();
  await page.setViewportSize({width:320,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.getByRole('button',{name:'Back',exact:true}).click();await expect(page.getByRole('heading',{name:'About',exact:true})).toBeVisible();
@@ -35,7 +33,6 @@ test('matching publication receipt resolves only the running candidate and persi
  await page.goto('about');
  if(build.buildId){
   await expect(page.getByTestId('about-version')).toHaveText(build.version);await expect(page.getByTestId('about-released')).toHaveText('Oct 27, 2026');
-  await page.screenshot({path:'docs/review/automatic-versioning/published-about-synthetic.png',animations:'disabled'});
  }else{await expect(page.getByTestId('about-version')).toHaveText('Development');await expect(page.getByTestId('about-released')).toHaveText('Not published');}
  await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
  await context.setOffline(true);await page.reload();await expect(page.getByTestId('about-version')).toHaveText(build.buildId?build.version:'Development');

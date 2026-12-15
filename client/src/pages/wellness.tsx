@@ -4,72 +4,11 @@ import { DashboardMenu } from '@/components/DashboardMenu';
 import { VersionLabel } from "@/components/VersionLabel";
 import { AppHeader } from "@/components/AppHeader";
 import { useState, useEffect } from 'react';
-import { Heart, BookOpen, Zap, Pill, Activity, Clock, Brain, Droplet, User, UtensilsCrossed, Menu, Settings, Calculator, CheckCircle, Edit2, Check, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Menu, Settings, Calculator, CheckCircle, Edit2, Check, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
-const DEFAULT_FEATURES = [
-  {
-    id: 'cardio',
-    title: 'Cardio',
-    icon: Activity,
-    path: '/cardio'
-  },
-  {
-    id: 'fasting',
-    title: 'Intermittent Fasting',
-    icon: Clock,
-    path: '/fasting'
-  },
-  {
-    id: 'meditation',
-    title: 'Meditation',
-    icon: Brain,
-    path: '/meditation'
-  },
-  {
-    id: 'hydration',
-    title: 'Hydration',
-    icon: Droplet,
-    path: '/hydration'
-  },
-  {
-    id: 'measurements',
-    title: 'Measurements',
-    icon: User,
-    path: '/measurements'
-  },
-  {
-    id: 'food-tracker',
-    title: 'Food Tracker',
-    icon: UtensilsCrossed,
-    path: '/food-tracker'
-  },
-  {
-    id: 'recovery',
-    title: 'Recovery',
-    icon: Heart,
-    path: '/recovery'
-  },
-  {
-    id: 'journal',
-    title: 'Daily Journal',
-    icon: BookOpen,
-    path: '/journal-log'
-  },
-  {
-    id: 'energy',
-    title: 'Energy Level',
-    icon: Zap,
-    path: '/energy-level'
-  },
-  {
-    id: 'supplements',
-    title: 'Supplements',
-    icon: Pill,
-    path: '/supplements-page'
-  }
-];
+import { logFeatures as DEFAULT_FEATURES } from '@/lib/log-features';
 
 export default function WellnessPage() {
   const [, navigate] = useLocation();

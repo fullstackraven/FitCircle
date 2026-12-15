@@ -60,6 +60,8 @@ const schemas: Record<string, z.ZodTypeAny> = {
   fitcircle_goals: z.object({ weightGoalType: text.optional() }).catchall(number),
   fitcircle_profile: object,
   fitcircle_wellness_weights: record(number),
+  fitcircle_home_widgets: z.array(text),
+  fitcircle_hydration_presets: z.array(number.positive()).length(3),
   fitcircle_wellness_layout: z.array(text),
 };
 export { isBackupKey as isAppKey } from './storage-registry';

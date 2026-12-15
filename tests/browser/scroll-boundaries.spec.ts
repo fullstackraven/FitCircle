@@ -225,7 +225,6 @@ for (const viewport of [
     expect(button!.y + button!.height / 2).toBe(nav!.y + nav!.height / 2);
     expect(visible.top).toBeLessThan(nav!.y + nav!.height);
     expect(visible.bottom).toBeGreaterThanOrEqual(nav!.y + nav!.height);
-    await testInfo.attach('content-below-floating-dock.png', { body: await page.screenshot(), contentType: 'image/png' });
     const before = await page.locator('.app-dock').boundingBox();
     await page.locator('main').evaluate(el => { el.scrollTop = el.scrollHeight; });
     const last = await tile.boundingBox();

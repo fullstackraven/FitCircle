@@ -9,7 +9,7 @@ import {
   windowStats,
   amount,
 } from "@/lib/wellness-progress";
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import { STORAGE_KEYS } from "@/lib/storage-utils";
 import {
   loadStoredCardio,
@@ -88,12 +88,14 @@ export function useCardio() {
     }
     return loadStoredCardio(storage, getTodayString());
   });
-  const [data, setData] = useState<CardioData>(initial.data);
+  const [data, renderData] = useState<CardioData>(initial.data);
 
-  // Only explicit changes (or a later date rollover) can persist. Neither
-  // initialization, migration nor StrictMode effect replay saves fallback data.
-  useEffect(() => {
-    if (data === initial.data) return;
+  const current = useRef(data);
+  const [saveError, setSaveError] = useState("");
+  // Commit before showing progress. Preserve the original goal and legacy alias.
+  function setData(update: (previous: CardioData) => CardioData) {
+    const data = update(current.current);
+    if (data === current.current) return false;
     try {
       let saved =
         data.goal === initial.data.goal && initial.originalGoal
@@ -108,9 +110,14 @@ export function useCardio() {
       }
       localStorage.setItem(STORAGE_KEYS.CARDIO, JSON.stringify(saved));
     } catch (error) {
-      console.error("Failed to save cardio data:", error);
+      setSaveError("Could not save cardio. Please try again.");
+      return false;
     }
-  }, [data, initial]);
+    current.current = data;
+    renderData(data);
+    setSaveError("");
+    return true;
+  }
 
   const addCardioEntry = (
     type: string,
@@ -138,7 +145,7 @@ export function useCardio() {
       notes,
     };
 
-    setData((prev) => {
+    return setData((prev) => {
       const todayLog = prev.dailyLogs[today] || {
         date: today,
         totalDuration: 0,
@@ -261,11 +268,11 @@ export function useCardio() {
 
   const updateGoal = (goal: CardioGoal) => {
     if (!amount(goal.target)) return false;
-    setData((prev) => ({
+    if (!setData((prev) => ({
       ...prev,
       goal: { ...prev.goal, ...goal },
       goalUserSet: true, // Mark as user-set when goal is updated
-    }));
+    }))) return false;
 
     // Also write to legacy goal key for backward compatibility
     localStorage.setItem(
@@ -454,6 +461,7 @@ export function useCardio() {
     ),
   };
   return {
+    saveError,
     data: viewData,
     hasUserGoal: data.goalUserSet, // Flag indicating if user has explicitly set a goal
     addCardioEntry,

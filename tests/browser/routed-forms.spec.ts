@@ -40,7 +40,6 @@ for(const mode of ['light','dark'])test(`${mode}: all registered editor routes a
   await expect(page.locator('[data-form-page]'),path).toHaveCount(1);await expect(page.getByRole('dialog'),path).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true);
   await page.setViewportSize({width:320,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true);await page.setViewportSize({width:390,height:844});
-  if(path==='/workouts/edit?id=w'){await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:`docs/review/routed-forms/workout-${mode}.png`,animations:'disabled'});}
  }
 });
 

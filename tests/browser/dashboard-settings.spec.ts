@@ -8,8 +8,6 @@ import { createRequire } from 'node:module';
 const FITCIRCLE_URL = 'https://fullstackraven.github.io/FitCircle/';
 const require = createRequire(import.meta.url);
 const { BinaryBitmap, HybridBinarizer, RGBLuminanceSource, QRCodeReader } = require('@zxing/library') as typeof import('@zxing/library');
-const { PNG } = require('../../node_modules/playwright-core/lib/utilsBundle.js');
-const review = 'docs/review/dashboard-settings-revamp';
 test.use({viewport:{width:390,height:844},timezoneId:'America/New_York'});
 async function seed(page: import('@playwright/test').Page, mode='dark') {
   await seedAppearance(page);
@@ -25,8 +23,7 @@ for(const width of [390,320]) for(const mode of ['dark','light']) {
     await page.setViewportSize({width,height:844}); await seed(page,mode); const before=await fitnessBytes(page);
     await page.getByRole('button',{name:'Open Menu',exact:true}).click();
     const sheet=page.getByRole('dialog',{name:'Navigation Menu'});
-    fs.mkdirSync(`${review}/${mode}-${width}`,{recursive:true});
-    await page.screenshot({path:`${review}/${mode}-${width}/dashboard.png`,animations:'disabled'});
+
     const names=await sheet.locator('nav button').allTextContents();
     expect(names[0]).toContain('My Fitness Profile');expect(names.slice(1)).toEqual(['Account Data','Display','Share','About']);
     await sheet.getByRole('button',{name:'About',exact:true}).click(); await expect(sheet).toBeHidden();
@@ -37,7 +34,7 @@ for(const width of [390,320]) for(const mode of ['dark','light']) {
     await page.getByRole('button',{name:'Back',exact:true}).click();await expect(page.getByRole('heading',{name:'About',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'Back',exact:true}).click();await expect(sheet).toBeVisible();
     await sheet.getByRole('button',{name:'Close',exact:true}).click();
-    fs.mkdirSync(`${review}/${mode}-${width}`,{recursive:true});
+
     for(const route of ['account-data','display','share','about','about/terms','about/privacy','about/licenses']) {
       await page.goto(route); await expect(page.locator('html')).toHaveAttribute('data-appearance',mode);
       await expect(page.locator('#fitcircle-startup')).toHaveCount(0); await page.evaluate(()=>document.fonts.ready);
@@ -45,14 +42,22 @@ for(const width of [390,320]) for(const mode of ['dark','light']) {
       if(route==='display') {await expect(page.getByRole('radio',{name:mode==='dark'?'Dark':'Light',exact:true})).toBeChecked();await expect(page.getByRole('heading',{name:'Backup & Restore'})).toHaveCount(0);}
       if(route==='share') {
         await expect(page.getByRole('link',{name:FITCIRCLE_URL,exact:true})).toHaveAttribute('href',FITCIRCLE_URL);
-        const image=PNG.sync.read(await page.getByTestId('share-qr').screenshot());
-        const rgb=new Int32Array(image.width*image.height);for(let i=0;i<rgb.length;i++)rgb[i]=(image.data[i*4]<<16)|(image.data[i*4+1]<<8)|image.data[i*4+2];
-        expect(new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(rgb,image.width,image.height)))).getText()).toBe(FITCIRCLE_URL);
+        const {rgb: pixels,width}=await page.getByTestId('share-qr').evaluate((svg: SVGSVGElement)=>{
+          const width=256;
+          const ctx=document.createElement('canvas').getContext('2d')!;
+          ctx.canvas.width=ctx.canvas.height=width;
+          ctx.scale(width/svg.viewBox.baseVal.width,width/svg.viewBox.baseVal.height);
+          ctx.fillStyle='white';ctx.fillRect(0,0,width,width);ctx.fillStyle='black';
+          ctx.fill(new Path2D(svg.querySelector('path')!.getAttribute('d')!));
+          const data=ctx.getImageData(0,0,width,width).data;
+          return {width,rgb:Array.from({length:width*width},(_,i)=>data[i*4]*0x010101)};
+        });
+        const rgb=Int32Array.from(pixels);
+        expect(new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(rgb,width,width)))).getText()).toBe(FITCIRCLE_URL);
       }
       if(route==='about/licenses') {await expect(page.locator('details').first()).toBeVisible();await page.locator('details').first().locator('summary').click();}
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-      if(mode==='light') { const contrast=await textContrast(page); expect(contrast.failures,route).toEqual([]); fs.writeFileSync(`${review}/${mode}-${width}/${route.replaceAll('/','-')}-contrast.json`,JSON.stringify(contrast,null,2)); }
-      await page.screenshot({path:`${review}/${mode}-${width}/${route.replaceAll('/','-')}.png`,animations:'disabled'});
+      if(mode==='light') { const contrast=await textContrast(page); expect(contrast.failures,route).toEqual([]);  }
       const last = route==='account-data' ? page.getByRole('button',{name:'Erase FitCircle Data',exact:true})
         : route==='display' ? page.getByRole('group',{name:'Appearance',exact:true}).getByText('System',{exact:true})
         : route==='about/licenses' ? page.locator('details').last().locator('summary')

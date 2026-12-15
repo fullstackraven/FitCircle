@@ -8,6 +8,8 @@ import { VersionLabel } from "@/components/VersionLabel";
 import { AppHeader } from "@/components/AppHeader";
 import { useState, useEffect, useRef } from 'react';
 import { ListTodo, Edit, Undo2, Trash2, CalendarDays, CheckCircle, Scale, Settings, Menu, User, Clock, Target, TrendingUp, Calculator, UtensilsCrossed, Play, Pause, Square, StopCircle, RotateCcw, ChevronDown, ChevronUp, ChevronRight, Timer, Activity, Brain, Droplet } from 'lucide-react';
+import { useWellnessClock } from '@/hooks/use-preserved-wellness';
+import { AtAGlance } from '@/components/AtAGlance';
 import { useLocation } from 'wouter';
 import { useWorkouts } from '@/hooks/use-workouts';
 import { useControls } from '@/hooks/use-controls';
@@ -41,6 +43,7 @@ export default function Home() {
     getRecentActivity,
     getAvailableColors,
     getWorkoutArray,
+    getJournalEntry,
     getPlannedExercises,
     getRoutineArray,
     saveExercise
@@ -103,7 +106,8 @@ export default function Home() {
   const availableColors = getAvailableColors();
   
   // Filter workouts that should be active today
-  const today = new Date().getDay(); // 0 = Sunday, 1 = Monday, etc.
+  const now = useWellnessClock();
+  const today = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
   const scheduled = getPlannedExercises(today);
   const todaysWorkouts = todaysTotals.filter(w => scheduled.some(active => active.id === w.id));
   
@@ -527,10 +531,8 @@ export default function Home() {
         </section>
       )}
 
-
-
-
-
+      <AtAGlance now={now} journal={getJournalEntry} scheduled={todaysWorkouts.length}
+        completed={todaysWorkouts.filter(({progress}) => progress.count >= progress.goal).length} />
 
 
       <Dialog open={isManageOpen} onOpenChange={setManageOpen}>

@@ -1,7 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
-import fs from 'node:fs';
 import {textContrast} from '../fixtures/appearance-contrast';
-const review='docs/review/supplements-modernization';
 const records=[['Vitamin D3',2,'pills'],['Fish Oil',2,'pills'],['Multi',1,'pills'],['Protein Shake',3,'scoops'],['B-complex',1,'pills'],['Creatine',20,'g'],['Fiber',12,'g'],['Zinc',25,'mg']].map(([name,amount,measurementType],i)=>({id:i+1,name,amount,measurementType,createdAt:'2026-01-01T12:00:00Z'}));
 const readLogs=(page:Page)=>page.evaluate(()=>localStorage.getItem('fitcircle_supplement_logs'));
 async function seed(page:Page,mode='dark'){
@@ -33,13 +31,11 @@ test('management keeps the same add form, edit behavior and deletion confirmatio
 });
 for(const mode of ['dark','light','system'])test(`mobile ${mode} appearance, management and empty state`,async({page})=>{
  await page.emulateMedia({colorScheme:'dark'});await seed(page,mode);
- const before=await readLogs(page);fs.mkdirSync(review,{recursive:true});
+ const before=await readLogs(page);
  for(const width of [390,320]){
   await page.setViewportSize({width,height:844});await expect(page.locator('.app-dock').locator('nav')).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(mode==='light')expect((await textContrast(page)).failures).toEqual([]);
-  if(mode!=='system')await page.screenshot({path:`${review}/after-${mode}-${width}.png`,animations:'disabled'});
   await page.getByRole('button',{name:'Manage Supplements',exact:true}).click();await page.getByRole('button',{name:'Delete Zinc',exact:true}).scrollIntoViewIfNeeded();await expect(page.getByRole('button',{name:'Delete Zinc',exact:true})).toBeInViewport();
-  if(mode!=='system'&&width===390)await page.screenshot({path:`${review}/manage-${mode}-${width}.png`,animations:'disabled'});
   await page.getByRole('button',{name:'Manage Supplements',exact:true}).click();await page.locator('.app-content').evaluate(el=>el.scrollTop=0);
  }
  expect(await readLogs(page)).toBe(before);

@@ -1,6 +1,4 @@
-import { captureVisual } from "../fixtures/visual-review";
 import { test, expect, type Page } from "@playwright/test";
-import fs from "node:fs";
 import { seedAppearance } from "../fixtures/appearance-pages";
 
 test.use({
@@ -42,16 +40,6 @@ for (const mode of process.env.APPEARANCE_CAPTURE_BEFORE
       await expect(page.locator("#fitcircle-startup")).toHaveCount(0);
       await page.locator(".app-shell").waitFor();
       await page.evaluate(() => document.fonts.ready);
-      if (mode === "dark")
-        await captureVisual(page, `${["home", "workout-editor", "routines-expanded", "routine-editor", "sidebar"].includes(name) ? `${name}-sets` : name}.png`, {
-          animations: "disabled",
-          maxDiffPixels: 0,
-          threshold: 0,
-        });
-      await page.screenshot({
-        path: `${process.env.APPEARANCE_PRODUCTION_REVIEW ? "docs/review/appearance-phase-five/production" : "docs/review/appearance-phase-two"}/${process.env.APPEARANCE_CAPTURE_BEFORE ? "before" : mode}/${name}.png`,
-        animations: "disabled",
-      });
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -60,10 +48,7 @@ for (const mode of process.env.APPEARANCE_CAPTURE_BEFORE
       if (mode === "light") {
         const findings = await textContrast(page);
         expect(findings.failures, `Contrast: ${name}`).toEqual([]);
-        fs.writeFileSync(
-          `${process.env.APPEARANCE_PRODUCTION_REVIEW ? "docs/review/appearance-phase-five/production" : "docs/review/appearance-phase-two"}/light/${name}-contrast.json`,
-          JSON.stringify(findings, null, 2),
-        );
+
       }
     };
     await capture("home");

@@ -1,5 +1,4 @@
 import {test,expect,type Page} from '@playwright/test';
-import fs from 'node:fs';
 import {textContrast} from '../fixtures/appearance-contrast';
 const history={'2026-09-01':10,'2026-10-10':2,'2026-10-22':4,'2026-10-25':8,'2026-10-28':6};
 const read=(page:Page)=>page.evaluate(()=>localStorage.getItem('fitcircle_energy_levels'));
@@ -33,12 +32,12 @@ test('empty state, a single saved point, keyboard selection and failed save rema
  await seed(page,{'2026-10-25':8});await expect(page.getByTestId('energy-average')).toHaveText('8.0');await expect(page.locator('circle[data-energy]')).toHaveCount(1);await expect(page.getByTestId('energy-today')).toHaveText('—');
 });
 for(const mode of ['dark','light','system'])test(`mobile ${mode} appearance, saved data and scrolling`,async({page})=>{
- await page.emulateMedia({colorScheme:'dark'});await seed(page,history,mode);const before=await read(page);fs.mkdirSync('docs/review/energy-modernization',{recursive:true});
+ await page.emulateMedia({colorScheme:'dark'});await seed(page,history,mode);const before=await read(page);
  for(const width of [390,320]){
   await page.setViewportSize({width,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await expect(page.getByRole('navigation',{name:'Bottom navigation'})).toHaveCount(0);
   if(mode==='light')expect((await textContrast(page)).failures).toEqual([]);
-  await page.locator('.app-content').evaluate(el=>el.scrollTop=0);if(mode!=='system')await page.screenshot({path:`docs/review/energy-modernization/after-${mode}-${width}.png`,animations:'disabled'});
-  await page.locator('.energy-card').nth(1).scrollIntoViewIfNeeded();await expect(page.getByTestId('energy-days')).toBeInViewport();if(mode!=='system'&&width===390)await page.screenshot({path:`docs/review/energy-modernization/trends-${mode}-${width}.png`,animations:'disabled'});
+  await page.locator('.app-content').evaluate(el=>el.scrollTop=0);
+  await page.locator('.energy-card').nth(1).scrollIntoViewIfNeeded();await expect(page.getByTestId('energy-days')).toBeInViewport();
  }
  expect(await read(page)).toBe(before);if(mode==='system'){await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-appearance','light');}
  await page.getByRole('button',{name:'Back',exact:true}).click();await expect(page).toHaveURL(/wellness$/);
